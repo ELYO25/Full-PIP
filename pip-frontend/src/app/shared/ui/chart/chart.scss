@@ -1,0 +1,21 @@
+.box {
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+}
+
+.head {
+  padding: 14px 16px;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.title {
+  font-size: 13px;
+  font-weight: 900;
+  color: #344767;
+}
+
+.body {
+  padding: 14px 16px 18px;
+}

@@ -1,0 +1,68 @@
+<div class="page">
+  <div class="header">
+    <h2>Logs (Audit API)</h2>
+
+    <form class="filters" [formGroup]="form" (ngSubmit)="refresh(0)">
+      <input type="text" placeholder="username (optionnel)" formControlName="username" />
+      <select formControlName="size">
+        <option [ngValue]="10">10</option>
+        <option [ngValue]="20">20</option>
+        <option [ngValue]="50">50</option>
+        <option [ngValue]="100">100</option>
+      </select>
+
+      <button type="submit" [disabled]="state.loading">Rechercher</button>
+    </form>
+  </div>
+
+  <div *ngIf="state.error" class="error">
+    {{ state.error }}
+  </div>
+
+  <div *ngIf="state.loading" class="loading">Chargement...</div>
+
+  <ng-container *ngIf="state.page as p">
+    <div class="meta">
+      Page {{ p.number + 1 }} / {{ p.totalPages }} — Total: {{ p.totalElements }}
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Timestamp</th>
+            <th>User</th>
+            <th>Role</th>
+            <th>Méthode</th>
+            <th>Path</th>
+            <th>Status</th>
+            <th>OK</th>
+            <th>Durée(ms)</th>
+            <th>IP</th>
+            <th>Erreur</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let row of p.content">
+            <td>{{ row.timestamp }}</td>
+            <td>{{ row.username ?? '-' }}</td>
+            <td>{{ row.role ?? '-' }}</td>
+            <td>{{ row.httpMethod }}</td>
+            <td class="mono">{{ row.path }}</td>
+            <td>{{ row.status }}</td>
+            <td>{{ row.success ? '✅' : '❌' }}</td>
+            <td>{{ row.durationMs }}</td>
+            <td>{{ row.ip ?? '-' }}</td>
+            <td class="mono">{{ row.errorMessage ?? '-' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pager">
+      <button (click)="prev()" [disabled]="p.first || state.loading">◀</button>
+      <button (click)="next()" [disabled]="p.last || state.loading">▶</button>
+    </div>
+  </ng-container>
+</div>

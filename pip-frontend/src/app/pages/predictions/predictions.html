@@ -1,0 +1,129 @@
+<!-- src/app/pages/predictions/predictions.html -->
+
+<section class="pred-page">
+  <div class="header">
+    <h2>Moteur de prédiction</h2>
+
+    <div class="actions">
+      <button class="btn btn-outline" (click)="refresh()" [disabled]="loading()">Rafraîchir</button>
+    </div>
+  </div>
+
+  <div class="alerts">
+    <div class="alert error" *ngIf="errorMsg()">{{ errorMsg() }}</div>
+    <div class="alert info" *ngIf="infoMsg()">{{ infoMsg() }}</div>
+  </div>
+
+  <div class="card">
+    <h3>Prédire un projet</h3>
+    <form [formGroup]="form" (ngSubmit)="loadOne()" class="row">
+      <label>
+        <span>projetId *</span>
+        <input type="number" formControlName="projetId" min="1" />
+      </label>
+      <button class="btn btn-primary" type="submit" [disabled]="loading()">Charger</button>
+    </form>
+  </div>
+
+  <div class="grid2">
+    <div class="card">
+      <h3>Top 10 projets à risque</h3>
+      <table class="table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Intitulé</th>
+            <th>Score</th>
+            <th>Retard</th>
+            <th>Budget</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let p of topRisk()" (click)="openFromList(p)" class="click">
+            <td>{{ p.projetId }}</td>
+            <td>{{ p.intitule }}</td>
+            <td>
+              <span class="badge" [ngClass]="severityClass(p)">{{ score(p) }}</span>
+            </td>
+            <td>{{ p.risqueRetard }}</td>
+            <td>{{ p.risqueDepassementBudget }}</td>
+          </tr>
+          <tr *ngIf="topRisk().length === 0">
+            <td colspan="5" class="empty">Aucune donnée.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card" *ngIf="selected() as p">
+      <div class="card-head">
+        <h3>Détails prédiction</h3>
+        <button class="btn btn-sm" (click)="closeSelected()">Fermer</button>
+      </div>
+
+      <div class="kpis">
+        <div class="kpi">
+          <div class="label">Score global</div>
+          <div class="value">
+            <span class="badge big" [ngClass]="severityClass(p)">{{ score(p) }}</span>
+          </div>
+        </div>
+        <div class="kpi">
+          <div class="label">Risque Retard</div>
+          <div class="value">{{ p.risqueRetard }}</div>
+        </div>
+        <div class="kpi">
+          <div class="label">Risque Dépassement Budget</div>
+          <div class="value">{{ p.risqueDepassementBudget }}</div>
+        </div>
+      </div>
+
+      <div class="meta">
+        <div><strong>Projet:</strong> {{ p.intitule }} (ID {{ p.projetId }})</div>
+        <div><strong>Date fin estimée:</strong> {{ p.dateFinEstimee || '-' }}</div>
+        <div><strong>Avancement:</strong> {{ p.tauxAvancement ?? '-' }}%</div>
+      </div>
+
+      <div class="meta">
+        <div><strong>Budget initial:</strong> {{ p.budgetInitial ?? '-' }}</div>
+        <div><strong>Engagé:</strong> {{ p.budgetEngage ?? '-' }}</div>
+        <div><strong>Payé:</strong> {{ p.budgetPaye ?? '-' }}</div>
+      </div>
+
+      <div class="recos">
+        <h4>Recommandations</h4>
+        <ul>
+          <li *ngFor="let r of p.recommandations">{{ r }}</li>
+          <li *ngIf="!p.recommandations || p.recommandations.length === 0">Aucune recommandation.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3>Liste complète (visible)</h3>
+    <table class="table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Intitulé</th>
+          <th>Score</th>
+          <th>Date fin estimée</th>
+          <th>Avancement</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let p of list()" (click)="openFromList(p)" class="click">
+          <td>{{ p.projetId }}</td>
+          <td>{{ p.intitule }}</td>
+          <td><span class="badge" [ngClass]="severityClass(p)">{{ score(p) }}</span></td>
+          <td>{{ p.dateFinEstimee || '-' }}</td>
+          <td>{{ p.tauxAvancement ?? '-' }}%</td>
+        </tr>
+        <tr *ngIf="list().length === 0">
+          <td colspan="5" class="empty">Aucune donnée.</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>

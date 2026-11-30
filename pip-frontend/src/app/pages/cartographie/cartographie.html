@@ -1,0 +1,41 @@
+<!-- src/app/pages/cartographie/cartographie.component.html -->
+<div class="d-flex align-items-center justify-content-between flex-wrap gap-2 mb-3">
+  <h2 class="m-0">Cartographie SIG</h2>
+
+  <div class="d-flex gap-2 align-items-center">
+    <label class="form-label m-0">Niveau :</label>
+    <select class="form-select w-auto" [ngModel]="selectedLevel" (ngModelChange)="onLevelChange($event)">
+      <option *ngFor="let lv of levels" [value]="lv">{{ levelLabels[lv] }}</option>
+    </select>
+
+    <button type="button" class="btn btn-sm btn-outline-primary" (click)="reloadAll()">
+      Recharger
+    </button>
+  </div>
+</div>
+
+
+<div class="status-row mb-2">
+  <span class="badge bg-secondary" *ngIf="loadingAdmin">Chargement admin…</span>
+  <span class="badge bg-secondary" *ngIf="loadingProjets">Chargement projets…</span>
+</div>
+
+<ng-container *ngIf="fitBounds as fb; else noBounds">
+  <div
+    class="map-card"
+    leaflet
+    [leafletOptions]="options"
+    [leafletLayers]="layers"
+    [leafletFitBounds]="fitBounds"
+    (leafletMapReady)="onMapReady($event)"
+  ></div>
+</ng-container>
+
+<ng-template #noBounds>
+  <div
+    class="map-card"
+    leaflet
+    [leafletOptions]="options"
+    [leafletLayers]="layers"
+  ></div>
+</ng-template>

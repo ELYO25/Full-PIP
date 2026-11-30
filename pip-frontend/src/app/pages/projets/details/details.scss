@@ -1,0 +1,133 @@
+.page {
+  display: grid;
+  gap: 14px;
+}
+
+.head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.title {
+  font-size: 18px;
+  font-weight: 900;
+  color: #344767;
+}
+
+.sub {
+  margin-top: 4px;
+  font-size: 12px;
+  color: #67748e;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dot {
+  opacity: 0.5;
+}
+
+.right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+}
+
+.alert {
+  background: #fff;
+  border-radius: 18px;
+  padding: 12px 14px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.06);
+  color: #b42318;
+  font-weight: 800;
+}
+
+.box {
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.06);
+  overflow: hidden;
+  padding: 14px;
+}
+
+.loader {
+  color: #67748e;
+  font-weight: 800;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.item {
+  border: 1px solid rgba(0, 0, 0, 0.06);
+  border-radius: 14px;
+  padding: 12px;
+}
+
+.k {
+  font-size: 12px;
+  color: #67748e;
+  font-weight: 900;
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.v {
+  margin-top: 6px;
+  color: #344767;
+  font-size: 13px;
+}
+
+.strong {
+  font-weight: 900;
+}
+
+.mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+}
+
+.hint {
+  margin-top: 12px;
+  color: #67748e;
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.btn {
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: none;
+  background: #ff3b5c;
+  color: #fff;
+  font-weight: 900;
+  cursor: pointer;
+}
+
+.btn.ghost {
+  background: rgba(0, 0, 0, 0.06);
+  color: #344767;
+}
+
+.btn.danger {
+  background: rgba(255, 59, 92, 0.16);
+  color: #b0122e;
+}
+
+.btn:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}

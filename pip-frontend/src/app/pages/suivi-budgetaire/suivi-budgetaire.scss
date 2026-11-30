@@ -1,0 +1,24 @@
+.page { padding: 16px; }
+.head { display:flex; flex-direction:column; gap:4px; margin-bottom:12px; }
+.title { font-size: 18px; font-weight: 700; }
+.sub { opacity:.75; }
+.mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace; }
+
+.alert { background:#ffecec; border:1px solid #ffb7b7; padding:10px; border-radius:10px; margin-bottom:12px; }
+.box { background:#fff; border:1px solid rgba(0,0,0,.08); border-radius:14px; padding:14px; }
+
+.grid { display:grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap:12px; }
+.field { display:flex; flex-direction:column; gap:6px; }
+input { padding:10px; border-radius:10px; border:1px solid rgba(0,0,0,.15); }
+
+.kpi { grid-column: 1 / -1; padding:10px; border-radius:12px; border:1px dashed rgba(0,0,0,.2); }
+.kpi .k { opacity:.7; font-size:12px; }
+.kpi .v { font-size:18px; font-weight:800; }
+
+.actions { grid-column: 1 / -1; display:flex; flex-wrap:wrap; gap:8px; margin-top:4px; }
+.btn { padding:10px 12px; border-radius:12px; border:1px solid rgba(0,0,0,.15); background:#111; color:#fff; cursor:pointer; }
+.btn.ghost { background:#fff; color:#111; }
+.btn.danger { background:#b00020; border-color:#b00020; }
+.hint { margin-top:10px; opacity:.75; font-size:12px; }
+.loader { padding: 18px; font-weight: 600; }
+@media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }

@@ -1,0 +1,62 @@
+<div class="page">
+  <div class="head">
+    <div class="left">
+      <div class="title">Projets</div>
+      <div class="sub">Total : <b>{{ total }}</b></div>
+    </div>
+
+    <div class="right">
+      <button class="btn ghost" type="button" (click)="reload()" [disabled]="loading">
+        Actualiser
+      </button>
+
+      <button *ngIf="canCreate" class="btn" type="button" (click)="goCreate()">
+        + Nouveau
+      </button>
+    </div>
+  </div>
+
+  <div class="alert" *ngIf="error">{{ error }}</div>
+
+  <div class="box" *ngIf="loading">
+    <div class="loader">Chargement…</div>
+  </div>
+
+  <div class="box" *ngIf="!loading && empty">
+    <div class="empty">Aucun projet trouvé.</div>
+  </div>
+
+  <div class="box" *ngIf="!loading && !empty">
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Code</th>
+            <th>Intitulé</th>
+            <th>Région</th>
+            <th>Statut</th>
+            <th>Budget</th>
+            <th class="actions">Actions</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let r of rows">
+            <td class="mono">{{ r.code }}</td>
+            <td class="strong">{{ r.intitule }}</td>
+            <td>{{ r.region }}</td>
+            <td>
+              <span class="badge" [attr.data-statut]="r.statut">{{ r.statut }}</span>
+            </td>
+            <td class="mono">{{ r.budget }}</td>
+            <td class="actions">
+              <button class="btn small" type="button" (click)="goDetails(r.id)">
+                Détails
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

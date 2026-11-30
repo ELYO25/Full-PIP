@@ -1,0 +1,174 @@
+<!-- src/app/pages/suivi-trimestriel/suivi-trimestriel.html -->
+<div class="page">
+  <div class="head">
+    <div class="left">
+      <div class="title">Suivi trimestriel</div>
+      <div class="sub">Projet ID: <span class="mono">{{ projetId }}</span></div>
+    </div>
+
+    <div class="right">
+      <button class="btn ghost" type="button" (click)="reload()" [disabled]="loading">Actualiser</button>
+      <button class="btn" type="button" (click)="newSuivi()" [disabled]="loading">Nouveau</button>
+      <a class="btn ghost" [routerLink]="['/projets', projetId]">Retour projet</a>
+    </div>
+  </div>
+
+  <div class="alert" *ngIf="error">{{ error }}</div>
+
+  <div class="content">
+    <!-- LIST -->
+    <div class="box">
+      <div class="box-title">Historique</div>
+
+      <div class="loader" *ngIf="loading">Chargement…</div>
+
+      <table class="tbl" *ngIf="!loading">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Trimestre</th>
+            <th>Avancement</th>
+            <th>Validé</th>
+            <th>Maj</th>
+            <th></th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let s of suivis" [class.active]="selected?.id === s.id">
+            <td class="mono">{{ s.id }}</td>
+            <td class="mono">{{ s.trimestre }}</td>
+            <td class="mono">{{ (s.tauxAvancement ?? 0) + '%' }}</td>
+            <td class="mono">{{ s.valide === null ? '—' : (s.valide ? 'Oui' : 'Non') }}</td>
+            <td class="mono">{{ s.updatedAt || s.createdAt || '—' }}</td>
+            <td>
+              <button class="btn ghost sm" type="button" (click)="select(s)">Ouvrir</button>
+            </td>
+          </tr>
+
+          <tr *ngIf="!suivis.length">
+            <td colspan="6" class="empty">Aucun suivi trimestriel pour ce projet.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- EDIT / CREATE -->
+    <div class="box">
+      <div class="box-title">{{ selected ? ('Modifier suivi #' + selected.id) : 'Créer un suivi' }}</div>
+
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <div class="row">
+          <label>Année</label>
+          <input type="number" formControlName="annee" min="2000" max="2100" />
+        </div>
+
+        <div class="row">
+          <label>Trimestre</label>
+          <select formControlName="trimestre">
+            <option value="T1">T1</option>
+            <option value="T2">T2</option>
+            <option value="T3">T3</option>
+            <option value="T4">T4</option>
+          </select>
+        </div>
+
+        <div class="row">
+          <label>Taux d’avancement (%)</label>
+          <input type="number" formControlName="tauxAvancement" min="0" max="100" />
+        </div>
+
+        <div class="row">
+          <label>Commentaire</label>
+          <textarea formControlName="commentaire" rows="3"></textarea>
+        </div>
+
+        <button type="submit" [disabled]="saving || form.invalid">
+          {{ saving ? 'Enregistrement…' : 'Enregistrer' }}
+        </button>
+
+        <div class="alert" *ngIf="error">{{ error }}</div>
+      </form>
+
+      <!-- VALIDATION -->
+      <div class="sep"></div>
+      <div class="box-title">Validation</div>
+
+      <form class="grid" [formGroup]="validationForm" (ngSubmit)="validateSelected()">
+        <div class="field">
+          <label>Valide</label>
+          <select formControlName="valide">
+            <option [ngValue]="true">Oui</option>
+            <option [ngValue]="false">Non</option>
+          </select>
+        </div>
+
+        <div class="field full">
+          <label>Commentaire validation</label>
+          <textarea rows="2" formControlName="commentaireValidation" placeholder="optionnel"></textarea>
+        </div>
+
+        <div class="actions full">
+          <button class="btn" type="submit" [disabled]="!selected || validating || loading">
+            {{ validating ? 'Validation…' : 'Valider' }}
+          </button>
+        </div>
+      </form>
+
+      <!-- PHOTOS -->
+      <div class="sep"></div>
+      <div class="box-title">Photos terrain</div>
+
+      <div class="photo-upload">
+        <input type="file" accept="image/*" (change)="onFileChange($event)" [disabled]="!selected || uploading" />
+        <input
+          type="text"
+          [(ngModel)]="photoCommentaire"
+          name="photoCommentaire"
+          placeholder="commentaire (optionnel)"
+          [disabled]="!selected || uploading"
+        />
+        <button class="btn" type="button" (click)="uploadPhoto()" [disabled]="!selected || uploading">
+          {{ uploading ? 'Upload…' : 'Uploader' }}
+        </button>
+      </div>
+
+      <div class="photos" *ngIf="selected">
+        <div class="photo" *ngFor="let p of photos">
+          <div class="name">{{ p.originalName }}</div>
+
+          <div class="meta">
+            <span class="mono">{{ p.createdAt || '—' }}</span>
+            <span class="dot">•</span>
+            <span>{{ p.commentaire || '—' }}</span>
+          </div>
+
+          <div class="actions">
+            <button class="btn ghost sm" type="button" (click)="loadPhotoPreview(p.id)" [disabled]="photoLoadingById[p.id]">
+              {{ photoLoadingById[p.id] ? 'Chargement…' : 'Voir' }}
+            </button>
+
+            <a class="btn ghost sm" [href]="downloadUrl(p.id)" target="_blank" rel="noopener">Télécharger</a>
+
+            <button class="btn danger sm" type="button" (click)="deletePhoto(p.id)">Supprimer</button>
+          </div>
+
+          <div class="preview" *ngIf="photoUrlById[p.id] as url">
+            <img
+              [src]="url"
+              [alt]="p.originalName"
+              (click)="openPhoto(url)"
+              style="max-width: 100%; height: auto; border-radius: 10px; cursor: zoom-in;"
+            />
+          </div>
+        </div>
+
+        <div class="empty" *ngIf="!photos.length">Aucune photo pour ce suivi.</div>
+      </div>
+
+      <div class="empty" *ngIf="!selected">
+        Sélectionne un suivi dans la liste pour gérer validation + photos.
+      </div>
+    </div>
+  </div>
+</div>

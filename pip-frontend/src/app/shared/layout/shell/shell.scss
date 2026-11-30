@@ -1,0 +1,28 @@
+.shell {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  min-height: 100vh;
+  background: #f5f7fb;
+}
+
+.sidebar {
+  background: #ffffff;
+  border-right: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+.main {
+  display: grid;
+  grid-template-rows: 72px 1fr;
+  min-height: 100vh;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: linear-gradient(90deg, #ff3b5c 0%, #ff7a3d 100%);
+}
+
+.content {
+  padding: 18px 18px 28px;
+}

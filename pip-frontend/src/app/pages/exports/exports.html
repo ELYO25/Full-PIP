@@ -1,0 +1,32 @@
+<div class="card p-4">
+
+  <h5 class="mb-3">Exports Projets</h5>
+
+  <div class="row g-3 align-items-end">
+
+    <div class="col-md-4">
+      <label class="form-label">Format</label>
+      <select class="form-select" [(ngModel)]="format">
+        <option value="XLSX">Excel (.xlsx)</option>
+        <option value="CSV">CSV</option>
+      </select>
+    </div>
+
+    <div class="col-md-4">
+      <button
+        class="btn btn-primary w-100"
+        (click)="downloadProjets()"
+        [disabled]="loading">
+
+        {{ loading ? 'Téléchargement...' : 'Télécharger' }}
+
+      </button>
+    </div>
+
+  </div>
+
+  <div *ngIf="error" class="alert alert-danger mt-3">
+    {{ error }}
+  </div>
+
+</div>

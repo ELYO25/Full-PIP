@@ -1,0 +1,108 @@
+<div class="wrap">
+  <div class="topbar">
+    <div>
+      <h2>{{ isEdit() ? 'Modifier le projet' : 'Créer un projet' }}</h2>
+      <p class="muted">Formulaire projet (essentiel) + rattachement administratif.</p>
+    </div>
+
+    <div class="actions">
+      <a class="btn btn-light" routerLink="/projets">Retour liste</a>
+      <button class="btn btn-primary" type="button" (click)="submit()" [disabled]="saving || loading">
+        {{ saving ? 'Enregistrement...' : (isEdit() ? 'Mettre à jour' : 'Créer') }}
+      </button>
+    </div>
+  </div>
+
+  <div *ngIf="loading" class="card">Chargement...</div>
+
+  <div *ngIf="!loading && error" class="card error">
+    {{ error }}
+  </div>
+
+  <form *ngIf="!loading" class="grid" [formGroup]="form" (ngSubmit)="submit()">
+    <div class="card">
+      <h3>Identité</h3>
+
+      <label>Intitulé *</label>
+      <input type="text" formControlName="intitule" placeholder="Ex: Réhabilitation RN..." />
+      <small class="hint" *ngIf="form.get('intitule')?.touched && form.get('intitule')?.invalid">
+        Intitulé requis (max 200).
+      </small>
+
+      <label>Description</label>
+      <textarea rows="4" formControlName="description" placeholder="Résumé du projet..."></textarea>
+
+      <div class="row">
+        <div class="col">
+          <label>Statut</label>
+          <select formControlName="statut">
+            <option *ngFor="let s of statuts" [value]="s.value">{{ s.label }}</option>
+          </select>
+        </div>
+
+        <div class="col">
+          <label>Budget initial</label>
+          <input type="number" formControlName="budgetInitial" placeholder="Ariary" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div class="col">
+          <label>Date début prévue</label>
+          <input type="date" formControlName="dateDebutPrevue" />
+        </div>
+        <div class="col">
+          <label>Date fin prévue</label>
+          <input type="date" formControlName="dateFinPrevue" />
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Localisation</h3>
+
+      <div class="row">
+        <div class="col">
+          <label>Latitude</label>
+          <input type="number" formControlName="latitude" step="0.000001" placeholder="-18.9" />
+        </div>
+        <div class="col">
+          <label>Longitude</label>
+          <input type="number" formControlName="longitude" step="0.000001" placeholder="47.5" />
+        </div>
+      </div>
+
+      <p class="muted">Si pas de coordonnées, le projet sera sans marqueur SIG.</p>
+    </div>
+
+    <div class="card">
+      <h3>Rattachement administratif</h3>
+
+      <label>Ministère</label>
+      <select formControlName="ministereId">
+        <option [ngValue]="null">—</option>
+        <option *ngFor="let m of ministeres" [ngValue]="m.id">{{ m.nom }}</option>
+      </select>
+
+      <label>Région</label>
+      <select formControlName="regionId">
+        <option [ngValue]="null">—</option>
+        <option *ngFor="let r of regions" [ngValue]="r.id">{{ r.nom }}</option>
+      </select>
+
+      <label>District</label>
+      <select formControlName="districtId" [disabled]="!form.get('regionId')?.value">
+        <option [ngValue]="null">—</option>
+        <option *ngFor="let d of districts" [ngValue]="d.id">{{ d.nom }}</option>
+      </select>
+
+      <label>Commune</label>
+      <select formControlName="communeId" [disabled]="!form.get('districtId')?.value">
+        <option [ngValue]="null">—</option>
+        <option *ngFor="let c of communes" [ngValue]="c.id">{{ c.nom }}</option>
+      </select>
+
+      <small class="muted">District dépend de Région, Commune dépend de District.</small>
+    </div>
+  </form>
+</div>

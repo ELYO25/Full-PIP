@@ -1,0 +1,57 @@
+<div class="page">
+  <div class="head">
+    <div class="title">Suivi budgétaire</div>
+    <div class="sub">Projet ID: <span class="mono">{{ projetId }}</span></div>
+  </div>
+
+  <div class="alert" *ngIf="error">{{ error }}</div>
+
+  <div class="box" *ngIf="loading">
+    <div class="loader">Chargement…</div>
+  </div>
+
+  <div class="box" *ngIf="!loading">
+    <form [formGroup]="form" (ngSubmit)="submit()" class="grid">
+      <div class="field">
+        <label>Budget initial (Ar)</label>
+        <input type="number" formControlName="budgetInitial" placeholder="ex: 200000000" />
+      </div>
+
+      <div class="field">
+        <label>Budget engagé (Ar)</label>
+        <input type="number" formControlName="budgetEngage" placeholder="ex: 120000000" />
+      </div>
+
+      <div class="field">
+        <label>Budget payé (Ar)</label>
+        <input type="number" formControlName="budgetPaye" placeholder="ex: 50000000" />
+      </div>
+
+      <div class="kpi">
+        <div class="k">Restant estimé</div>
+        <div class="v">{{ restantUi() }}</div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" type="submit" [disabled]="saving || loading">
+          {{ saving ? 'Enregistrement…' : 'Enregistrer' }}
+        </button>
+
+        <button class="btn ghost" type="button" (click)="reload()" [disabled]="saving || loading || deleting">
+          Actualiser
+        </button>
+
+        <button class="btn danger" type="button" (click)="remove()" [disabled]="saving || loading || deleting">
+          {{ deleting ? 'Suppression…' : 'Supprimer' }}
+        </button>
+
+        <a class="btn ghost" [routerLink]="['/projets', projetId]">Retour projet</a>
+      </div>
+    </form>
+
+    <div class="hint" *ngIf="data">
+      Dernière maj: <span class="mono">{{ data.updatedAt || '—' }}</span>
+      • Restant backend: <span class="mono">{{ moneyAr(data.restant) }}</span>
+    </div>
+  </div>
+</div>

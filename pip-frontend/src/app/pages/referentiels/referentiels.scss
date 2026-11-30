@@ -1,0 +1,168 @@
+.page {
+  padding: 16px;
+}
+
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tabs {
+  display: flex;
+  gap: 8px;
+
+  button {
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1px solid #d6d6d6;
+    background: #fff;
+    cursor: pointer;
+
+    &.active {
+      border-color: #000;
+      font-weight: 600;
+    }
+  }
+}
+
+.filters {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+
+  label {
+    opacity: 0.8;
+  }
+
+  select {
+    padding: 8px;
+    border-radius: 8px;
+    border: 1px solid #d6d6d6;
+    min-width: 260px;
+  }
+
+  button {
+    padding: 8px 12px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+  }
+}
+
+.error {
+  padding: 10px;
+  border-radius: 10px;
+  background: #ffe7e7;
+}
+
+.loading {
+  margin-top: 12px;
+}
+
+.card {
+  margin-top: 12px;
+  padding: 12px;
+  border: 1px solid #eaeaea;
+  border-radius: 14px;
+  background: #fff;
+}
+
+.card-title {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+
+  button {
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1px solid #d6d6d6;
+    background: #fff;
+    cursor: pointer;
+  }
+}
+
+.muted {
+  margin-left: 8px;
+  opacity: 0.7;
+  font-size: 13px;
+}
+
+.form {
+  margin-top: 12px;
+  display: grid;
+  gap: 10px;
+
+  .row {
+    display: grid;
+    gap: 6px;
+
+    input {
+      padding: 8px;
+      border-radius: 10px;
+      border: 1px solid #d6d6d6;
+    }
+
+    .hint {
+      opacity: 0.7;
+      font-size: 12px;
+    }
+  }
+
+  .actions {
+    display: flex;
+    gap: 8px;
+
+    button {
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+    }
+  }
+}
+
+.table-wrap {
+  margin-top: 12px;
+  border: 1px solid #e5e5e5;
+  border-radius: 12px;
+  overflow: auto;
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 900px;
+  }
+
+  th, td {
+    padding: 10px;
+    border-bottom: 1px solid #eee;
+    text-align: left;
+    vertical-align: top;
+  }
+
+  thead th {
+    position: sticky;
+    top: 0;
+    background: #fff;
+    z-index: 1;
+  }
+
+  .btns {
+    display: flex;
+    gap: 8px;
+
+    button {
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px solid #d6d6d6;
+      background: #fff;
+      cursor: pointer;
+    }
+
+    .danger {
+      border-color: #ffb3b3;
+      background: #fff5f5;
+    }
+  }
+}

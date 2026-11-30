@@ -1,0 +1,194 @@
+<!-- src/app/pages/utilisateurs/utilisateurs.html -->
+
+<section class="users-page">
+  <div class="header">
+    <h2>Gestion utilisateurs</h2>
+
+    <div class="actions" *ngIf="mode() === 'LIST'">
+      <button class="btn btn-primary" (click)="openCreate()">+ Nouveau</button>
+      <button class="btn btn-outline" (click)="refreshUsers()" [disabled]="loading()">Rafraîchir</button>
+    </div>
+
+    <div class="actions" *ngIf="mode() !== 'LIST'">
+      <button class="btn btn-outline" (click)="backToList()">← Retour</button>
+    </div>
+  </div>
+
+  <div class="alerts">
+    <div class="alert error" *ngIf="errorMsg()">{{ errorMsg() }}</div>
+    <div class="alert info" *ngIf="infoMsg()">{{ infoMsg() }}</div>
+  </div>
+
+  <!-- LIST -->
+  <div *ngIf="mode() === 'LIST'">
+    <div class="table-wrap">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Username</th>
+            <th>Rôle</th>
+            <th>Ministère</th>
+            <th>Enabled</th>
+            <th style="width: 320px;">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let u of users()">
+            <td>{{ u.id }}</td>
+            <td>
+              <div class="main">{{ u.username }}</div>
+              <div class="sub" *ngIf="u.nomComplet">{{ u.nomComplet }}</div>
+              <div class="sub" *ngIf="u.email">{{ u.email }}</div>
+            </td>
+            <td>{{ u.role }}</td>
+            <td>{{ ministereLabel(u.ministereId ?? null) }}</td>
+            <td>
+              <span class="badge" [class.on]="u.enabled" [class.off]="!u.enabled">
+                {{ u.enabled ? 'ON' : 'OFF' }}
+              </span>
+            </td>
+            <td class="row-actions">
+              <button class="btn btn-sm" (click)="openEdit(u)">Modifier</button>
+              <button class="btn btn-sm" (click)="toggleEnabled(u)">
+                {{ u.enabled ? 'Désactiver' : 'Activer' }}
+              </button>
+              <button class="btn btn-sm" (click)="openResetPassword(u)">Reset pwd</button>
+              <button class="btn btn-sm danger" (click)="deleteUser(u)">Supprimer</button>
+            </td>
+          </tr>
+
+          <tr *ngIf="users().length === 0">
+            <td colspan="6" class="empty">Aucun utilisateur.</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- CREATE -->
+  <div class="card" *ngIf="mode() === 'CREATE'">
+    <h3>Créer un utilisateur</h3>
+
+    <form [formGroup]="createForm" (ngSubmit)="submitCreate()">
+      <div class="grid">
+        <label>
+          <span>Username *</span>
+          <input type="text" formControlName="username" />
+        </label>
+
+        <label>
+          <span>Password *</span>
+          <input type="password" formControlName="password" />
+        </label>
+
+        <label>
+          <span>Rôle *</span>
+          <select formControlName="role">
+            <option *ngFor="let r of roles" [value]="r">{{ r }}</option>
+          </select>
+        </label>
+
+        <label *ngIf="createNeedsMinistere()">
+          <span>Ministère *</span>
+          <select formControlName="ministereId">
+            <option [ngValue]="null">-- choisir --</option>
+            <option *ngFor="let m of ministeres()" [ngValue]="m.id">
+              {{ m.nom || m.code || ('ID ' + m.id) }}
+            </option>
+          </select>
+        </label>
+
+        <label>
+          <span>Nom complet</span>
+          <input type="text" formControlName="nomComplet" />
+        </label>
+
+        <label>
+          <span>Email</span>
+          <input type="email" formControlName="email" />
+        </label>
+
+        <label class="inline">
+          <input type="checkbox" formControlName="enabled" />
+          <span>Enabled</span>
+        </label>
+      </div>
+
+      <div class="footer">
+        <button class="btn btn-primary" type="submit" [disabled]="loading()">Créer</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- EDIT -->
+  <div class="card" *ngIf="mode() === 'EDIT'">
+    <h3>Modifier utilisateur</h3>
+
+    <div class="hint" *ngIf="selected()">
+      <strong>{{ selected()!.username }}</strong> (ID: {{ selected()!.id }})
+    </div>
+
+    <form [formGroup]="editForm" (ngSubmit)="submitEdit()">
+      <div class="grid">
+        <label>
+          <span>Rôle *</span>
+          <select formControlName="role">
+            <option *ngFor="let r of roles" [value]="r">{{ r }}</option>
+          </select>
+        </label>
+
+        <label *ngIf="editNeedsMinistere()">
+          <span>Ministère *</span>
+          <select formControlName="ministereId">
+            <option [ngValue]="null">-- choisir --</option>
+            <option *ngFor="let m of ministeres()" [ngValue]="m.id">
+              {{ m.nom || m.code || ('ID ' + m.id) }}
+            </option>
+          </select>
+        </label>
+
+        <label>
+          <span>Nom complet</span>
+          <input type="text" formControlName="nomComplet" />
+        </label>
+
+        <label>
+          <span>Email</span>
+          <input type="email" formControlName="email" />
+        </label>
+
+        <label class="inline">
+          <input type="checkbox" formControlName="enabled" />
+          <span>Enabled</span>
+        </label>
+      </div>
+
+      <div class="footer">
+        <button class="btn btn-primary" type="submit" [disabled]="loading()">Enregistrer</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- RESET PASSWORD -->
+  <div class="card" *ngIf="mode() === 'RESET_PASSWORD'">
+    <h3>Réinitialiser mot de passe</h3>
+
+    <div class="hint" *ngIf="selected()">
+      Utilisateur : <strong>{{ selected()!.username }}</strong>
+    </div>
+
+    <form [formGroup]="resetPwdForm" (ngSubmit)="submitResetPassword()">
+      <div class="grid">
+        <label>
+          <span>Nouveau mot de passe *</span>
+          <input type="password" formControlName="newPassword" />
+        </label>
+      </div>
+
+      <div class="footer">
+        <button class="btn btn-primary" type="submit" [disabled]="loading()">Valider</button>
+      </div>
+    </form>
+  </div>
+</section>

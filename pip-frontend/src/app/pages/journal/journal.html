@@ -1,0 +1,75 @@
+<div class="page">
+  <div class="header">
+    <h2>Journal métier</h2>
+
+    <div class="modes">
+      <button (click)="setMode('ALL')" [class.active]="state.mode === 'ALL'">Global</button>
+      <button (click)="setMode('ENTITY')" [class.active]="state.mode === 'ENTITY'">Par entité</button>
+    </div>
+
+    <form *ngIf="state.mode === 'ALL'" class="filters" [formGroup]="formAll" (ngSubmit)="refresh(0)">
+      <input type="text" placeholder="actor (optionnel)" formControlName="actor" />
+      <select formControlName="size">
+        <option [ngValue]="10">10</option>
+        <option [ngValue]="20">20</option>
+        <option [ngValue]="50">50</option>
+        <option [ngValue]="100">100</option>
+      </select>
+      <button type="submit" [disabled]="state.loading">Rechercher</button>
+    </form>
+
+    <form *ngIf="state.mode === 'ENTITY'" class="filters" [formGroup]="formEntity" (ngSubmit)="refresh(0)">
+      <input type="text" placeholder="type (ex: PROJET)" formControlName="type" />
+      <input type="number" min="1" placeholder="id" formControlName="id" />
+      <select formControlName="size">
+        <option [ngValue]="10">10</option>
+        <option [ngValue]="20">20</option>
+        <option [ngValue]="50">50</option>
+        <option [ngValue]="100">100</option>
+      </select>
+      <button type="submit" [disabled]="state.loading || formEntity.invalid">Rechercher</button>
+    </form>
+  </div>
+
+  <div *ngIf="state.error" class="error">
+    {{ state.error }}
+  </div>
+
+  <div *ngIf="state.loading" class="loading">Chargement...</div>
+
+  <ng-container *ngIf="state.page as p">
+    <div class="meta">
+      Page {{ p.number + 1 }} / {{ p.totalPages }} — Total: {{ p.totalElements }}
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            
+            <th>Actor</th>
+            <th>Type</th>
+            <th>EntityId</th>
+            <th>Action</th>
+            <th>Message</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          <tr *ngFor="let row of p.content">
+            <td>{{ row.actorUsername ?? '-' }}</td>
+            <td>{{ row.type ?? row.entityType ?? '-' }}</td>
+            <td>{{ (row.entityId ?? '-') }}</td>
+            <td class="mono">{{ row.action ?? '-' }}</td>
+            <td class="mono">{{ row.message ?? '-' }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="pager">
+      <button (click)="prev()" [disabled]="p.first || state.loading">◀</button>
+      <button (click)="next()" [disabled]="p.last || state.loading">▶</button>
+    </div>
+  </ng-container>
+</div>

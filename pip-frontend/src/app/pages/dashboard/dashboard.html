@@ -1,0 +1,127 @@
+<div class="dashboard">
+  <div class="hero">
+    <div class="hero-title">Tableau de bord</div>
+    <div class="hero-sub">KPIs + analytics (API backend)</div>
+  </div>
+
+  <div class="alert" *ngIf="error">
+    {{ error }}
+  </div>
+
+  <!-- KPI -->
+  <div class="section-head">
+    <div class="section-title">Indicateurs clés</div>
+    <div class="loader" *ngIf="loadingKpis">Chargement…</div>
+  </div>
+
+  <div class="kpi-grid" *ngIf="!loadingKpis">
+    <div class="empty" *ngIf="emptyKpis">Aucune donnée KPI disponible.</div>
+
+    <ng-container *ngIf="!emptyKpis">
+      <app-kpi-card
+        *ngFor="let k of kpisUi"
+        [title]="k.title"
+        [value]="k.value"
+        [subtitle]="k.subtitle"
+        [icon]="k.icon"
+      ></app-kpi-card>
+    </ng-container>
+  </div>
+
+  <!-- Charts / Cards -->
+  <div class="charts">
+    <!-- Donut statut -->
+    <div class="chart-wrap">
+      <div class="section-head">
+        <div class="section-title">Répartition par statut</div>
+        <div class="loader" *ngIf="loadingStatut">Chargement…</div>
+      </div>
+
+      <div class="empty" *ngIf="!loadingStatut && emptyStatut">Aucune donnée statut.</div>
+      <app-chart
+        *ngIf="!loadingStatut && !emptyStatut"
+        title="Répartition par statut"
+        [config]="statutDonut"
+      ></app-chart>
+    </div>
+
+    <!-- ✅ Projets à risque -->
+    <div class="chart-wrap">
+      <div class="section-head">
+        <div class="section-title">Projets à risque (≈ avancement &lt; 15%)</div>
+        <div class="loader" *ngIf="loadingRisques">Chargement…</div>
+      </div>
+
+      <div class="empty" *ngIf="!loadingRisques && emptyRisques">Aucun projet à risque détecté.</div>
+
+      <app-data-table
+        title="Projets à risque"
+        [columns]="riskColumns"
+        [rows]="riskRows"
+        [rowLink]="riskRowLink">
+      </app-data-table>
+    </div>
+  </div>
+
+  <!-- ✅ On garde Top régions -->
+  <div class="chart-wrap" style="margin-top: 16px;">
+    <div class="section-head">
+      <div class="section-title">Top régions (budget initial)</div>
+      <div class="loader" *ngIf="loadingRegions">Chargement…</div>
+    </div>
+
+    <div class="empty" *ngIf="!loadingRegions && emptyRegions">Aucune donnée région.</div>
+    <app-chart
+      *ngIf="!loadingRegions && !emptyRegions"
+      title="Top régions (budget initial)"
+      [config]="regionBar"
+    ></app-chart>
+  </div>
+
+  <!-- ✅ M2: Qualité des données -->
+  <div class="chart-wrap" style="margin-top: 16px;">
+    <div class="section-head">
+      <div class="section-title">Qualité des données (audit)</div>
+      <div class="loader" *ngIf="loadingQuality">Chargement…</div>
+    </div>
+
+    <app-data-table
+      *ngIf="!loadingQuality"
+      title="Qualité des données"
+      [columns]="qualityColumns"
+      [rows]="qualityRows"
+    ></app-data-table>
+  </div>
+
+  <!-- Admin only -->
+  <div *ngIf="isAdmin" style="margin-top: 16px;">
+    <div class="section-head">
+      <div class="section-title">Top ministères</div>
+      <div class="loader" *ngIf="loadingMinisteres">Chargement…</div>
+    </div>
+
+    <div class="empty" *ngIf="!loadingMinisteres && emptyMinisteres">Aucune donnée ministère.</div>
+
+    <app-data-table
+      *ngIf="!loadingMinisteres && !emptyMinisteres"
+      title="Top ministères (ADMIN)"
+      [columns]="ministereColumns"
+      [rows]="ministereRows"
+    ></app-data-table>
+  </div>
+
+  <!-- Table projet recent -->
+  <div class="section-head" style="margin-top: 16px;">
+    <div class="section-title">Projets récents</div>
+    <div class="loader" *ngIf="loadingProjets">Chargement…</div>
+  </div>
+
+  <div class="empty" *ngIf="!loadingProjets && emptyProjets">Aucun projet disponible.</div>
+
+  <app-data-table
+    *ngIf="!loadingProjets && !emptyProjets"
+    title="Projets récents"
+    [columns]="projetColumns"
+    [rows]="projetRows"
+  ></app-data-table>
+</div>

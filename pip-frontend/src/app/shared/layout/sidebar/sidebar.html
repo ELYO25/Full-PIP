@@ -1,0 +1,27 @@
+<div class="brand">
+  <div class="logo">P</div>
+  <div class="name">PIP</div>
+</div>
+
+<div class="meta">
+  <div class="role">
+    Rôle: <b>{{ role || '—' }}</b>
+  </div>
+</div>
+
+<nav class="nav">
+  <a
+    *ngFor="let it of visibleItems"
+    class="link"
+    [routerLink]="it.path"
+    routerLinkActive="active"
+    [routerLinkActiveOptions]="{ exact: it.path === '/dashboard' }"
+  >
+    <span class="icon">{{ it.icon }}</span>
+    <span class="label">{{ it.label }}</span>
+  </a>
+</nav>
+
+<div class="footer">
+  <a class="doc" routerLink="/dashboard">Documentation</a>
+</div>

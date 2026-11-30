@@ -1,0 +1,143 @@
+<div class="page">
+  <div class="header">
+    <h2>Référentiels</h2>
+
+    <div class="tabs">
+      <button (click)="setTab('MINISTERE')" [class.active]="state.tab === 'MINISTERE'">Ministères</button>
+      <button (click)="setTab('REGION')" [class.active]="state.tab === 'REGION'">Régions</button>
+      <button (click)="setTab('DISTRICT')" [class.active]="state.tab === 'DISTRICT'">Districts</button>
+      <button (click)="setTab('COMMUNE')" [class.active]="state.tab === 'COMMUNE'">Communes</button>
+    </div>
+
+    <div class="filters" *ngIf="state.tab === 'DISTRICT'">
+      <label>Filtre Région :</label>
+      <select (change)="setRegionFilter(($any($event.target)).value)">
+        <option value="">-- toutes --</option>
+        <option *ngFor="let r of state.regions" [value]="r.id" [selected]="state.regionFilterId === r.id">
+          {{ r.code }} - {{ r.nom }}
+        </option>
+      </select>
+      <button (click)="refreshDistricts()" [disabled]="state.loading">Rafraîchir</button>
+    </div>
+
+    <div class="filters" *ngIf="state.tab === 'COMMUNE'">
+      <label>Filtre District :</label>
+      <select (change)="setDistrictFilter(($any($event.target)).value)">
+        <option value="">-- toutes --</option>
+        <option *ngFor="let d of state.districts" [value]="d.id" [selected]="state.districtFilterId === d.id">
+          {{ d.code }} - {{ d.nom }}
+        </option>
+      </select>
+      <button (click)="refreshCommunes()" [disabled]="state.loading">Rafraîchir</button>
+    </div>
+  </div>
+
+  <div *ngIf="state.error" class="error">
+    {{ state.error }}
+  </div>
+
+  <div class="card">
+    <div class="card-title">
+      <div>
+        <strong>{{ state.editing ? 'Modification' : 'Création' }}</strong>
+        <span class="muted">— {{ state.tab }}</span>
+      </div>
+      <button (click)="startCreate()" [disabled]="state.loading">Nouveau</button>
+    </div>
+
+    <form class="form" [formGroup]="form" (ngSubmit)="submit()">
+      <div class="row">
+        <label>Code *</label>
+        <input type="text" formControlName="code" placeholder="Ex: REG_01" />
+      </div>
+
+      <div class="row">
+        <label>Nom *</label>
+        <input type="text" formControlName="nom" placeholder="Ex: Analamanga" />
+      </div>
+
+      <div class="row" *ngIf="state.tab === 'DISTRICT' || state.tab === 'COMMUNE'">
+        <label>{{ parentLabel(state.tab) }} *</label>
+        <input type="number" formControlName="parentId" />
+        <div class="hint">
+          District: parentId=regionId — Commune: parentId=districtId
+        </div>
+      </div>
+
+      <div class="actions">
+        <button type="submit" [disabled]="state.loading || form.invalid">
+          {{ state.editing ? 'Mettre à jour' : 'Créer' }}
+        </button>
+        <button type="button" (click)="cancelEdit()" [disabled]="state.loading" *ngIf="state.editing">Annuler</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="table-wrap" *ngIf="!state.loading">
+    <table>
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Code</th>
+          <th>Nom</th>
+          <th>ParentId</th>
+          <th style="width: 220px;">Actions</th>
+        </tr>
+      </thead>
+
+      <tbody *ngIf="state.tab === 'MINISTERE'">
+        <tr *ngFor="let x of state.ministeres">
+          <td>{{ x.id }}</td>
+          <td>{{ x.code }}</td>
+          <td>{{ x.nom }}</td>
+          <td>-</td>
+          <td class="btns">
+            <button (click)="startEdit('MINISTERE', x)">Éditer</button>
+            <button class="danger" (click)="delete('MINISTERE', x.id)">Supprimer</button>
+          </td>
+        </tr>
+      </tbody>
+
+      <tbody *ngIf="state.tab === 'REGION'">
+        <tr *ngFor="let x of state.regions">
+          <td>{{ x.id }}</td>
+          <td>{{ x.code }}</td>
+          <td>{{ x.nom }}</td>
+          <td>-</td>
+          <td class="btns">
+            <button (click)="startEdit('REGION', x)">Éditer</button>
+            <button class="danger" (click)="delete('REGION', x.id)">Supprimer</button>
+          </td>
+        </tr>
+      </tbody>
+
+      <tbody *ngIf="state.tab === 'DISTRICT'">
+        <tr *ngFor="let x of state.districts">
+          <td>{{ x.id }}</td>
+          <td>{{ x.code }}</td>
+          <td>{{ x.nom }}</td>
+          <td>{{ x.parentId ?? '-' }}</td>
+          <td class="btns">
+            <button (click)="startEdit('DISTRICT', x)">Éditer</button>
+            <button class="danger" (click)="delete('DISTRICT', x.id)">Supprimer</button>
+          </td>
+        </tr>
+      </tbody>
+
+      <tbody *ngIf="state.tab === 'COMMUNE'">
+        <tr *ngFor="let x of state.communes">
+          <td>{{ x.id }}</td>
+          <td>{{ x.code }}</td>
+          <td>{{ x.nom }}</td>
+          <td>{{ x.parentId ?? '-' }}</td>
+          <td class="btns">
+            <button (click)="startEdit('COMMUNE', x)">Éditer</button>
+            <button class="danger" (click)="delete('COMMUNE', x.id)">Supprimer</button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div *ngIf="state.loading" class="loading">Chargement...</div>
+</div>

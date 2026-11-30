@@ -1,0 +1,25 @@
+.map-card {
+  height: 70vh;
+  border-radius: 0.75rem;
+  overflow: hidden;
+  box-shadow: 0 0.25rem 1rem rgba(0, 0, 0, 0.08);
+  background: #fff;
+}
+
+.alerts .alert {
+  margin-bottom: 0.5rem;
+}
+
+.status-row .badge {
+  margin-right: 0.5rem;
+}
+
+.leaflet-pane img,
+.leaflet-marker-icon,
+.leaflet-marker-shadow {
+  max-width: none !important;
+}
+
+// D:\25-02-2025\pip-frontend\src\assets\geojson\marker-shadow.png
+// D:\25-02-2025\pip-frontend\src\assets\geojson\marker-icon.png
+// D:\25-02-2025\pip-frontend\src\assets\geojson\marker-icon-2x.png

@@ -1,0 +1,101 @@
+<div class="page">
+  <div class="head">
+    <div class="left">
+      <div class="title">Détails projet</div>
+      <div class="sub" *ngIf="projet">
+        <span class="mono">ID: {{ projet.id }}</span>
+        <span class="dot">•</span>
+        <span class="mono">Statut: {{ projet.statut || '—' }}</span>
+      </div>
+    </div>
+
+    <div class="right">
+      <!-- Suivis (attachés au projet) -->
+      <a
+        *ngIf="projet"
+        class="btn ghost"
+        [routerLink]="['/projets', projet.id, 'budget']"
+        [class.disabled]="loading || deleting"
+        aria-disabled="{{ loading || deleting }}"
+      >
+        Suivi budgétaire
+      </a>
+
+      <a
+        *ngIf="projet"
+        class="btn ghost"
+        [routerLink]="['/projets', projet.id, 'trimestres']"
+        [class.disabled]="loading || deleting"
+        aria-disabled="{{ loading || deleting }}"
+      >
+        Suivi trimestriel
+      </a>
+
+      <button class="btn ghost" type="button" (click)="goBack()">Retour</button>
+
+      <button class="btn ghost" type="button" (click)="reload()" [disabled]="loading || deleting">
+        Actualiser
+      </button>
+
+      <button *ngIf="canEdit" class="btn" type="button" (click)="goEdit()" [disabled]="loading || deleting">
+        Modifier
+      </button>
+
+      <button *ngIf="canDelete" class="btn danger" type="button" (click)="confirmDelete()" [disabled]="loading || deleting">
+        {{ deleting ? 'Suppression...' : 'Supprimer' }}
+      </button>
+    </div>
+  </div>
+
+  <div class="alert" *ngIf="error">{{ error }}</div>
+
+  <div class="box" *ngIf="loading">
+    <div class="loader">Chargement…</div>
+  </div>
+
+  <div class="box" *ngIf="!loading && projet">
+    <div class="grid">
+      <div class="item">
+        <div class="k">Intitulé</div>
+        <div class="v strong">{{ projet.intitule || '—' }}</div>
+      </div>
+
+      <div class="item">
+        <div class="k">Description</div>
+        <div class="v">{{ projet.description || '—' }}</div>
+      </div>
+
+      <div class="item">
+        <div class="k">Budget initial</div>
+        <div class="v mono">{{ money(projet.budgetInitial ?? null) }}</div>
+      </div>
+
+      <div class="item">
+        <div class="k">Ministère</div>
+        <div class="v">{{ projet.ministereNom || '—' }}</div>
+      </div>
+
+      <div class="item">
+        <div class="k">Région</div>
+        <div class="v">{{ projet.regionNom || '—' }}</div>
+      </div>
+
+      <div class="item">
+        <div class="k">District</div>
+        <div class="v">{{ projet.districtNom || '—' }}</div>
+      </div>
+
+      <div class="item">
+        <div class="k">Commune</div>
+        <div class="v">{{ projet.communeNom || '—' }}</div>
+      </div>
+
+      <div class="item">
+        <div class="k">Coordonnées</div>
+        <div class="v mono">
+          Lat: {{ coord(projet.latitude ?? null) }} / Lng: {{ coord(projet.longitude ?? null) }}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

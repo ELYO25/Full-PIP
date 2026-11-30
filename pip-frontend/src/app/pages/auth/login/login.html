@@ -1,0 +1,53 @@
+<div class="auth">
+  <div class="card">
+    <div class="head">
+      <div class="title">Connexion</div>
+      <div class="sub">PIP V3.0 </div>
+    </div>
+
+    <form [formGroup]="form" (ngSubmit)="submit()" class="form">
+
+      <!-- Username -->
+      <label class="field">
+        <span>Username</span>
+        <input
+          type="text"
+          formControlName="username"
+          placeholder="admin"
+        />
+
+        <small *ngIf="form.controls['username'].touched && form.controls['username'].invalid">
+          Username requis
+        </small>
+      </label>
+
+      <!-- Password -->
+      <label class="field">
+        <span>Password</span>
+        <input
+          type="password"
+          formControlName="password"
+          placeholder="admin1234"
+        />
+
+        <small *ngIf="form.controls['password'].touched && form.controls['password'].invalid">
+          Password requis
+        </small>
+      </label>
+
+      <!-- Error message -->
+      <div class="error" *ngIf="error">
+        {{ error }}
+      </div>
+
+      <!-- Submit -->
+      <button
+        class="btn"
+        type="submit"
+        [disabled]="loading"
+      >
+        {{ loading ? 'Connexion...' : 'Se connecter' }}
+      </button>
+    </form>
+  </div>
+</div>

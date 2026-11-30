@@ -1,0 +1,231 @@
+<div class="page">
+  <div class="head">
+    <div class="left">
+      <div class="title">Suivi (Budget + Trimestres)</div>
+      <div class="sub">
+        <span class="mono">Projet ID: {{ projetIdSig() || '—' }}</span>
+      </div>
+    </div>
+
+    <div class="right">
+      <a class="btn ghost" [routerLink]="['/projets', projetIdSig()]">Retour détails</a>
+    </div>
+  </div>
+
+  <div class="alert" *ngIf="error">{{ error }}</div>
+
+  <div class="tabs">
+    <button class="tab" [class.active]="tab==='BUDGET'" type="button" (click)="setTab('BUDGET')">
+      Suivi budgétaire
+    </button>
+    <button class="tab" [class.active]="tab==='TRIMESTRES'" type="button" (click)="setTab('TRIMESTRES')">
+      Suivi trimestriel
+    </button>
+  </div>
+
+  <div class="box" *ngIf="loading">
+    <div class="loader">Chargement…</div>
+  </div>
+
+  <!-- ---------------- BUDGET ---------------- -->
+  <div class="box" *ngIf="!loading && tab==='BUDGET'">
+    <form [formGroup]="budgetForm" (ngSubmit)="saveBudget()" class="grid2">
+      <div class="field">
+        <label>Budget initial</label>
+        <input type="number" formControlName="budgetInitial" />
+        <small class="err" *ngIf="budgetForm.get('budgetInitial')?.touched && budgetForm.get('budgetInitial')?.invalid">
+          Requis (>= 0)
+        </small>
+      </div>
+
+      <div class="field">
+        <label>Budget engagé</label>
+        <input type="number" formControlName="budgetEngage" />
+        <small class="err" *ngIf="budgetForm.get('budgetEngage')?.touched && budgetForm.get('budgetEngage')?.invalid">
+          Requis (>= 0)
+        </small>
+      </div>
+
+      <div class="field">
+        <label>Budget payé</label>
+        <input type="number" formControlName="budgetPaye" />
+        <small class="err" *ngIf="budgetForm.get('budgetPaye')?.touched && budgetForm.get('budgetPaye')?.invalid">
+          Requis (>= 0)
+        </small>
+      </div>
+
+      <div class="field">
+        <label>Commentaire</label>
+        <textarea rows="3" formControlName="commentaire"></textarea>
+      </div>
+
+      <div class="kpi" *ngIf="budget">
+        <div class="k">Budget restant</div>
+        <div class="v mono">{{ money(budget.budgetRestant) }}</div>
+
+        <div class="k">Dernière mise à jour</div>
+        <div class="v mono">{{ budget.updatedAt || '—' }}</div>
+      </div>
+
+      <div class="actions">
+        <button class="btn" type="submit" [disabled]="savingBudget">
+          {{ savingBudget ? 'Sauvegarde…' : 'Enregistrer' }}
+        </button>
+        <button class="btn danger" type="button" (click)="removeBudget()" [disabled]="savingBudget">
+          Supprimer
+        </button>
+      </div>
+    </form>
+  </div>
+
+  <!-- --------------- TRIMESTRES --------------- -->
+  <div class="box" *ngIf="!loading && tab==='TRIMESTRES'">
+    <div class="split">
+      <!-- LISTE -->
+      <div class="panel">
+        <div class="panel-head">
+          <div class="h">Suivis</div>
+          <button class="btn ghost" type="button" (click)="newSuivi()">Nouveau</button>
+        </div>
+
+        <div class="empty" *ngIf="!trimestres.length">
+          Aucun suivi trimestriel.
+        </div>
+
+        <div class="list" *ngIf="trimestres.length">
+          <button
+            type="button"
+            class="row"
+            *ngFor="let s of trimestres"
+            [class.active]="s.id === selectedSuiviId"
+            (click)="editSuivi(s)"
+          >
+            <div class="top">
+              <span class="mono">{{ s.annee }} / {{ s.trimestre }}</span>
+              <span class="badge" [class.ok]="s.valide">{{ s.valide ? 'VALIDÉ' : 'NON VALIDÉ' }}</span>
+            </div>
+            <div class="bot">
+              <span>Taux: <b>{{ s.tauxAvancement }}%</b></span>
+              <span class="muted">{{ s.commentaire || '' }}</span>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- FORM + VALIDATION + PHOTOS -->
+      <div class="panel">
+        <div class="panel-head">
+          <div class="h">Saisie / Modification</div>
+          <div class="muted" *ngIf="selectedSuiviId">Suivi ID: <span class="mono">{{ selectedSuiviId }}</span></div>
+        </div>
+
+        <form [formGroup]="suiviForm" (ngSubmit)="saveSuivi()" class="grid2">
+          <input type="hidden" formControlName="id" />
+
+          <div class="field">
+            <label>Année</label>
+            <input type="number" formControlName="annee" />
+            <small class="err" *ngIf="suiviForm.get('annee')?.touched && suiviForm.get('annee')?.invalid">
+              Année invalide
+            </small>
+          </div>
+
+          <div class="field">
+            <label>Trimestre</label>
+            <select formControlName="trimestre">
+              <option *ngFor="let t of trimestreOptions" [value]="t.value">{{ t.label }}</option>
+            </select>
+          </div>
+
+          <div class="field">
+            <label>Taux d’avancement (%)</label>
+            <input type="number" formControlName="tauxAvancement" />
+            <small class="err" *ngIf="suiviForm.get('tauxAvancement')?.touched && suiviForm.get('tauxAvancement')?.invalid">
+              Doit être entre 0 et 100
+            </small>
+          </div>
+
+          <div class="field">
+            <label>Commentaire</label>
+            <textarea rows="3" formControlName="commentaire"></textarea>
+          </div>
+
+          <div class="actions">
+            <button class="btn" type="submit" [disabled]="savingSuivi">
+              {{ savingSuivi ? 'Sauvegarde…' : 'Enregistrer' }}
+            </button>
+
+            <button
+              class="btn danger"
+              type="button"
+              (click)="deleteSelectedSuivi()"
+              [disabled]="deletingSuivi || !selectedSuiviId"
+            >
+              {{ deletingSuivi ? 'Suppression…' : 'Supprimer' }}
+            </button>
+          </div>
+        </form>
+
+        <div class="hr"></div>
+
+        <ng-container *ngIf="selectedSuivi() as s; else noSelect">
+          <div class="panel-head">
+            <div class="h">Validation</div>
+          </div>
+
+          <form [formGroup]="validationForm" (ngSubmit)="validateSelected()" class="grid2">
+            <div class="field">
+              <label>Décision</label>
+              <select formControlName="valide">
+                <option [ngValue]="true">Valider</option>
+                <option [ngValue]="false">Rejeter</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label>Commentaire validation</label>
+              <textarea rows="2" formControlName="commentaireValidation"></textarea>
+            </div>
+
+            <div class="actions">
+              <button class="btn" type="submit" [disabled]="validating">
+                {{ validating ? 'Validation…' : 'Appliquer' }}
+              </button>
+            </div>
+          </form>
+
+          <div class="hr"></div>
+
+          <div class="panel-head">
+            <div class="h">Photos terrain</div>
+            <div class="right">
+              <input type="file" (change)="uploadPhoto($event)" [disabled]="uploading" />
+            </div>
+          </div>
+
+          <div class="empty" *ngIf="!photos.length">
+            Aucune photo.
+          </div>
+
+          <div class="photos" *ngIf="photos.length">
+            <div class="photo" *ngFor="let p of photos">
+              <div class="name mono">{{ p.originalName }}</div>
+              <div class="meta">{{ p.commentaire || '' }}</div>
+
+              <div class="actions">
+                <a class="btn ghost" [href]="photoDownload(p.id)" target="_blank">Télécharger</a>
+                <button class="btn danger" type="button" (click)="deletePhoto(p.id)">Supprimer</button>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+
+        <ng-template #noSelect>
+          <div class="empty">
+            Sélectionne un suivi (ou crée-en un), puis tu peux ajouter des photos et valider.
+          </div>
+        </ng-template>
+      </div>
+    </div>
+  </div>
+</div>

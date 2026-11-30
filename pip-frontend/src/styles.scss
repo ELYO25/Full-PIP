@@ -1,0 +1,4 @@
+/* FIX Bootstrap/Argon vs Leaflet */
+.leaflet-container img {
+  max-width: none !important;
+}
